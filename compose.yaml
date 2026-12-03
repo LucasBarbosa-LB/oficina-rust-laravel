@@ -1,0 +1,35 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    container_name: laravel_rust_app
+    working_dir: /var/www
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/var/www
+      - ./docker/app/entrypoint.sh:/usr/local/bin/entrypoint.sh:ro
+      - cargo_registry:/usr/local/cargo/registry
+      - cargo_git:/usr/local/cargo/git
+    ports:
+      - "8000:8000"
+      - "5173:5173"
+    environment:
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: postgres
+      DB_HOST: host.docker.internal
+      DB_PORT: 5432
+      DB_DATABASE: oficina
+      DB_USERNAME: default
+      DB_PASSWORD: secret
+      HOST: 0.0.0.0
+      APP_HOST: 0.0.0.0
+      SERVER_HOST: 0.0.0.0
+
+volumes:
+  cargo_registry:
+  cargo_git:
